@@ -1,4 +1,4 @@
-// Banco offline de categorías y frases reales de EE. UU. para S-Piko v1
+// Banco offline de categorías y frases reales de EE. UU. para S-Piko v1.2
 const OFFLINE_CATEGORIES = [
   {
     id: "daily",
@@ -74,32 +74,91 @@ const OFFLINE_CATEGORIES = [
   }
 ];
 
-// Demo local segmentada por colores (para cuando aún no se configura API Key)
+// Demo local completa (solo se usa si NO hay API Key configurada)
 const LOCAL_DEMO_MAP = [
   {
     match: ["tienda", "store", "comprar"],
     spanish: "Quiero ir a la tienda",
-    mode: "Slang / Calle",
+    mode: "Demo local (sin API Key)",
     pronunciation: "Ai wana jir op da stor ril kuik.",
     explanation: "'Wanna' es la contracción real de 'want to'. 'Hit up' es slang cotidiano para decir ir a un lugar rápido.",
     tokens: [
-      { text: "I", type: "pron", label: "Pronombre / Sujeto", meaning: "yo", swaps: ["We (nosotros)", "They (ellos)", "You (tú)"] },
-      { text: "wanna hit up", type: "verb", label: "Verbo / Slang", meaning: "quiero pasar / ir a", swaps: ["gotta hit up (tengo que ir a)", "wanna check out (quiero checar)", "wanna swing by (quiero pasar por)"] },
-      { text: "the store", type: "noun", label: "Sustantivo / Lugar", meaning: "la tienda", swaps: ["the gym (el gym)", "the drive-thru (por comida rápida)", "my buddy's place (casa de mi compa)"] },
-      { text: "real quick", type: "adj", label: "Intensificador / Extra", meaning: "de volada / rapidito", swaps: ["right now (ahorita)", "later (al rato)", "tomorrow (mañana)"] }
-    ]
-  },
-  {
-    match: ["hambre", "comer", "comida", "tacos"],
-    spanish: "Tengo mucha hambre, vamos a comer",
-    mode: "Slang / Calle",
-    pronunciation: "Aim starvin, lets grab som fud.",
-    explanation: "'Starving' es la forma natural y exagerada de decir que traes bastante hambre. 'Grab' suena mucho más real que 'buy/eat'.",
-    tokens: [
-      { text: "I'm", type: "pron", label: "Pronombre + ser/estar", meaning: "yo estoy / tengo", swaps: ["We're (estamos)", "He's (él está)", "You're (tú estás)"] },
-      { text: "starving,", type: "adj", label: "Adjetivo / Estado", meaning: "muriéndome de hambre", swaps: ["hungry (con hambre)", "tired (cansado)", "bored (aburrido)"] },
-      { text: "let's grab", type: "verb", label: "Verbo / Slang", meaning: "vamos por / agarremos", swaps: ["let's go get (vamos a traer)", "let's order (pidamos)", "wanna get (¿quieres?)"] },
-      { text: "some food", type: "noun", label: "Sustantivo / Cosa", meaning: "algo de comida", swaps: ["a bite (un bocado)", "some tacos (unos tacos)", "coffee (un café)"] }
+      {
+        text: "I",
+        type: "pron",
+        label: "Pronombre / Sujeto",
+        meaning: "yo",
+        usage: "Siempre se escribe en mayúscula y va antes del verbo para indicar quién hace la acción.",
+        swaps: ["We (nosotros)", "They (ellos)", "You (tú)"],
+        examples: [
+          { en: "I got you.", es: "Yo te cubro / Cuenta conmigo." },
+          { en: "I'll be right back.", es: "Ahorita regreso." },
+          { en: "I'm running late.", es: "Voy llegando tarde." },
+          { en: "I don't mind.", es: "No me molesta." },
+          { en: "I think so.", es: "Yo creo que sí." }
+        ],
+        grammarRules: [
+          { rule: "Con contracción en futuro (I'll)", en: "I'll text you later.", es: "Te mando mensaje al rato." },
+          { rule: "Con pasado simple (did / was)", en: "I was busy all day.", es: "Estuve ocupado todo el día." }
+        ]
+      },
+      {
+        text: "wanna hit up",
+        type: "verb",
+        label: "Verbo / Slang",
+        meaning: "quiero pasar / ir a",
+        usage: "Combina 'wanna' (want to) con 'hit up' (ir a un lugar o escribirle a alguien de forma casual).",
+        swaps: ["gotta hit up (tengo que ir a)", "wanna swing by (quiero pasar por)", "wanna check out (quiero checar)"],
+        examples: [
+          { en: "Let's hit up the movies tonight.", es: "Vamos al cine hoy en la noche." },
+          { en: "Hit me up when you're free.", es: "Escríbeme cuando estés libre." },
+          { en: "We should hit up that taco spot.", es: "Deberíamos ir a ese lugar de tacos." },
+          { en: "I'm gonna hit up the gym.", es: "Voy a pasar al gym." },
+          { en: "She hit me up yesterday.", es: "Ella me escribió ayer." }
+        ],
+        grammarRules: [
+          { rule: "En pasado (hit up no cambia)", en: "We hit up the mall earlier.", es: "Fuimos a la plaza más temprano." },
+          { rule: "En pregunta con 'do/you'", en: "Do you wanna hit up the park?", es: "¿Quieres ir al parque?" }
+        ]
+      },
+      {
+        text: "the store",
+        type: "noun",
+        label: "Sustantivo / Lugar",
+        meaning: "la tienda",
+        usage: "Funciona como destino directo después de verbos de movimiento sin necesitar 'to' cuando usas 'hit up'.",
+        swaps: ["the gym (el gym)", "the drive-thru (por comida rápida)", "my buddy's place (casa de mi compa)"],
+        examples: [
+          { en: "I'm heading to the store.", es: "Voy rumbo a la tienda." },
+          { en: "The store closes at ten.", es: "La tienda cierra a las diez." },
+          { en: "Pick up milk at the store.", es: "Compra leche en la tienda." },
+          { en: "Wait by the store entrance.", es: "Espera en la entrada de la tienda." },
+          { en: "That store is always packed.", es: "Esa tienda siempre está llena." }
+        ],
+        grammarRules: [
+          { rule: "Con preposición 'at' (ubicación)", en: "I'm at the store right now.", es: "Estoy en la tienda ahorita." },
+          { rule: "Con posesivo ('s)", en: "The store's prices went up.", es: "Los precios de la tienda subieron." }
+        ]
+      },
+      {
+        text: "real quick",
+        type: "adj",
+        label: "Adverbio / Extra",
+        meaning: "de volada / rapidito",
+        usage: "En el habla real de EE. UU. se usa al final de la frase en lugar de 'very quickly'.",
+        swaps: ["right now (ahorita)", "later (al rato)", "real fast (muy rápido)"],
+        examples: [
+          { en: "Let me check this real quick.", es: "Déjame checar esto rapidito." },
+          { en: "Can I call you real quick?", es: "¿Te puedo marcar de volada?" },
+          { en: "Grab your jacket real quick.", es: "Agarra tu chamarra rápido." },
+          { en: "I'll fix it real quick.", es: "Lo arreglo en un segundo." },
+          { en: "Let's stop for gas real quick.", es: "Paremos por gasolina rápido." }
+        ],
+        grammarRules: [
+          { rule: "Con imperativo (dar indicaciones)", en: "Send me the link real quick.", es: "Mándame el link rápido." },
+          { rule: "En pasado con 'just'", en: "I just stopped by real quick.", es: "Solo pasé rapidito." }
+        ]
+      }
     ]
   }
 ];

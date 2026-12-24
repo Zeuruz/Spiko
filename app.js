@@ -1,4 +1,4 @@
-// S-Piko v1 Logic
+// S-Piko v1.2 Logic
 const STORAGE_KEYS = {
   apiKey: "spiko_gemini_api_key",
   voiceName: "spiko_voice_name",
@@ -14,7 +14,6 @@ let currentSavedSubtab = "favorites";
 let recognition = null;
 let isListening = false;
 
-// Helpers
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
@@ -23,7 +22,17 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.remove("hidden");
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => el.classList.add("hidden"), 2300);
+  showToast._t = setTimeout(() => el.classList.add("hidden"), 2500);
+}
+
+function showErrorBanner(title, detail) {
+  $("#errorTitle").textContent = title;
+  $("#errorDetail").textContent = detail;
+  $("#errorBanner").classList.remove("hidden");
+}
+
+function hideErrorBanner() {
+  $("#errorBanner").classList.add("hidden");
 }
 
 function getStorage(key, fallback) {
@@ -42,22 +51,15 @@ function setStorage(key, value) {
 // Theme
 function initTheme() {
   const saved = localStorage.getItem(STORAGE_KEYS.theme) || "dark";
-  if (saved === "light") {
-    document.body.classList.add("light-matte");
-    $("#themeToggle").textContent = "☀️";
-  } else {
-    document.body.classList.remove("light-matte");
-    $("#themeToggle").textContent = "🌙";
-  }
+  document.body.classList.toggle("light-matte", saved === "light");
 }
 
 $("#themeToggle").addEventListener("click", () => {
   const isLight = document.body.classList.toggle("light-matte");
   localStorage.setItem(STORAGE_KEYS.theme, isLight ? "light" : "dark");
-  $("#themeToggle").textContent = isLight ? "☀️" : "🌙";
 });
 
-// Tabs
+// Tabs with smooth fade
 $$(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     $$(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -176,7 +178,7 @@ function toggleMic() {
     }
   };
 
-  recognition.onerror = (e) => {
+  recognition.onerror = () => {
     showToast("No se pudo escuchar. Intenta de nuevo.");
     resetMicUI();
   };
@@ -203,17 +205,17 @@ $("#manualForm").addEventListener("submit", (e) => {
   handleTranslate(val);
 });
 
-// Translate via Gemini API (or local demo fallback)
+// Translate via Gemini API (gemini-2.5-flash)
 async function handleTranslate(spanishText) {
+  hideErrorBanner();
+  closeInspector();
   $("#micStatus").textContent = "Traduciendo al inglés real...";
-  $("#wordInspector").classList.add("hidden");
 
   const apiKey = (localStorage.getItem(STORAGE_KEYS.apiKey) || "").trim();
   if (!apiKey) {
-    const demo = buildLocalFallback(spanishText);
+    const demo = { ...LOCAL_DEMO_MAP[0], spanish: spanishText };
     renderResult(demo);
-    addToHistory(demo);
-    showToast("Modo demo local (agrega tu API Key en ⚙️ para IA ilimitada).");
+    showToast("Configura tu API Key en Ajustes para traducir con IA.");
     $("#micStatus").textContent = "Toca el micrófono y di algo en español";
     return;
   }
@@ -240,23 +242,46 @@ Responde ÚNICAMENTE con un JSON válido (sin markdown, sin backticks) con esta 
       "type": "pron | verb | prep | noun | adj",
       "label": "Tipo gramatical en español",
       "meaning": "Significado en este contexto",
-      "swaps": ["opción 1 (significado)", "opción 2 (significado)", "opción 3 (significado)"]
+      "usage": "Explicación clara de para qué se usa esta palabra o bloque en el inglés real.",
+      "swaps": ["opción 1 (significado)", "opción 2 (significado)", "opción 3 (significado)"],
+      "examples": [
+        { "en": "Oración rápida 1 en inglés", "es": "Traducción 1" },
+        { "en": "Oración rápida 2 en inglés", "es": "Traducción 2" },
+        { "en": "Oración rápida 3 en inglés", "es": "Traducción 3" },
+        { "en": "Oración rápida 4 en inglés", "es": "Traducción 4" },
+        { "en": "Oración rápida 5 en inglés", "es": "Traducción 5" }
+      ],
+      "grammarRules": [
+        { "rule": "Nombre corto de la regla gramatical", "en": "Ejemplo en inglés aplicando esa regla", "es": "Traducción" },
+        { "rule": "Otra regla gramatical con esa palabra", "en": "Ejemplo en inglés", "es": "Traducción" }
+      ]
     }
   ]
 }`;
 
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.4 }
+        generationConfig: {
+          temperature: 0.4,
+          responseMimeType: "application/json"
+        }
       })
     });
 
-    if (!res.ok) throw new Error("Error de API");
+    if (!res.ok) {
+      let errMsg = `Código HTTP ${res.status}`;
+      try {
+        const errJson = await res.json();
+        if (errJson?.error?.message) errMsg += ` — ${errJson.error.message}`;
+      } catch {}
+      throw new Error(errMsg);
+    }
+
     const data = await res.json();
     let text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
     text = text.replace(/```json|```/g, "").trim();
@@ -264,28 +289,10 @@ Responde ÚNICAMENTE con un JSON válido (sin markdown, sin backticks) con esta 
     renderResult(parsed);
     addToHistory(parsed);
   } catch (err) {
-    const fallback = buildLocalFallback(spanishText);
-    renderResult(fallback);
-    showToast("Sin conexión o clave inválida: mostrando modo local.");
+    showErrorBanner("No se pudo traducir con Gemini API", err.message || "Revisa tu conexión o que la clave esté bien copiada.");
   } finally {
     $("#micStatus").textContent = "Toca el micrófono y di algo en español";
   }
-}
-
-function buildLocalFallback(spanishText) {
-  const lower = spanishText.toLowerCase();
-  const match = LOCAL_DEMO_MAP.find((item) =>
-    item.match.some((kw) => lower.includes(kw))
-  );
-  if (match) return { ...match, spanish: spanishText };
-
-  return {
-    spanish: spanishText,
-    mode: "Demo local (configura tu API Key en ⚙️)",
-    pronunciation: "Ai wana jir op da stor ril kuik.",
-    explanation: "Con tu clave gratuita de Gemini API en Ajustes (⚙️), S-Piko traducirá exactamente lo que digas con segmentación por colores.",
-    tokens: LOCAL_DEMO_MAP[0].tokens
-  };
 }
 
 function renderResult(result) {
@@ -302,7 +309,11 @@ function renderResult(result) {
     const btn = document.createElement("button");
     btn.className = `token-chip ${tok.type || "adj"}`;
     btn.textContent = tok.text;
-    btn.addEventListener("click", () => openWordInspector(tok));
+    btn.addEventListener("click", () => {
+      $$(".token-chip").forEach((c) => c.classList.remove("selected"));
+      btn.classList.add("selected");
+      openWordInspector(tok);
+    });
     container.appendChild(btn);
   });
 
@@ -314,6 +325,15 @@ function openWordInspector(tok) {
   $("#inspectorWord").textContent = tok.text;
   $("#inspectorMeaning").textContent = `Significa: "${tok.meaning || ""}"`;
 
+  // Usage
+  if (tok.usage) {
+    $("#inspectorUsage").textContent = tok.usage;
+    $("#inspectorUsageBox").classList.remove("hidden");
+  } else {
+    $("#inspectorUsageBox").classList.add("hidden");
+  }
+
+  // Swaps
   const swaps = $("#inspectorSwaps");
   swaps.innerHTML = "";
   (tok.swaps || []).forEach((s) => {
@@ -321,18 +341,52 @@ function openWordInspector(tok) {
     chip.className = "swap-chip";
     chip.textContent = s;
     chip.addEventListener("click", () => {
-      const englishOnly = s.split("(")[0].trim();
-      speakText(englishOnly, 0.95);
+      speakText(s.split("(")[0].trim(), 0.95);
     });
     swaps.appendChild(chip);
   });
 
-  $("#wordInspector").classList.remove("hidden");
+  // 5 Quick Examples
+  const exContainer = $("#inspectorExamples");
+  exContainer.innerHTML = "";
+  if (Array.isArray(tok.examples) && tok.examples.length) {
+    tok.examples.slice(0, 5).forEach((ex) => {
+      const div = document.createElement("div");
+      div.className = "example-item";
+      div.innerHTML = `<span class="example-en">${ex.en}</span><span class="example-es">${ex.es}</span>`;
+      div.addEventListener("click", () => speakText(ex.en, 0.95));
+      exContainer.appendChild(div);
+    });
+    $("#inspectorExamplesBox").classList.remove("hidden");
+  } else {
+    $("#inspectorExamplesBox").classList.add("hidden");
+  }
+
+  // Grammar rules
+  const gContainer = $("#inspectorGrammar");
+  gContainer.innerHTML = "";
+  if (Array.isArray(tok.grammarRules) && tok.grammarRules.length) {
+    tok.grammarRules.forEach((g) => {
+      const div = document.createElement("div");
+      div.className = "grammar-item";
+      div.innerHTML = `<span class="grammar-rule">${g.rule}</span><span class="example-en">${g.en}</span><span class="example-es">${g.es}</span>`;
+      div.addEventListener("click", () => speakText(g.en, 0.95));
+      gContainer.appendChild(div);
+    });
+    $("#inspectorGrammarBox").classList.remove("hidden");
+  } else {
+    $("#inspectorGrammarBox").classList.add("hidden");
+  }
+
+  $("#wordInspectorWrap").classList.add("open");
 }
 
-$("#closeInspector").addEventListener("click", () => {
-  $("#wordInspector").classList.add("hidden");
-});
+function closeInspector() {
+  $("#wordInspectorWrap").classList.remove("open");
+  $$(".token-chip").forEach((c) => c.classList.remove("selected"));
+}
+
+$("#closeInspector").addEventListener("click", closeInspector);
 
 function getCurrentEnglishSentence() {
   if (!currentResult?.tokens) return "";
@@ -362,7 +416,7 @@ function toggleFavorite(entry) {
   const exists = favs.some((item) => item.en === entry.en);
   const updated = exists ? favs.filter((item) => item.en !== entry.en) : [entry, ...favs];
   setStorage(STORAGE_KEYS.favorites, updated);
-  showToast(exists ? "Quitado de favoritos" : "Guardado en favoritos ⭐");
+  showToast(exists ? "Quitado de favoritos" : "Guardado en favoritos");
   updateFavButton();
   if ($("#tab-saved").classList.contains("active")) renderSaved();
 }
@@ -418,8 +472,8 @@ function renderPhraseList(container, items, emptyText) {
       </div>
       <div class="phrase-es">${item.es}</div>
       <div class="phrase-card-actions">
-        <button class="mini-btn play-1x">🔊 1x</button>
-        <button class="mini-btn play-slow">🐢 0.75x</button>
+        <button class="mini-btn play-1x">1x</button>
+        <button class="mini-btn play-slow">0.75x</button>
       </div>
     `;
     card.querySelector(".play-1x").addEventListener("click", () => speakText(item.en, 1));
@@ -470,9 +524,11 @@ $("#closeSettings").addEventListener("click", () => {
 });
 
 $("#saveSettingsBtn").addEventListener("click", () => {
-  localStorage.setItem(STORAGE_KEYS.apiKey, $("#apiKeyInput").value.trim());
+  const cleanKey = $("#apiKeyInput").value.trim();
+  localStorage.setItem(STORAGE_KEYS.apiKey, cleanKey);
   localStorage.setItem(STORAGE_KEYS.voiceName, $("#voiceSelect").value);
   $("#settingsModal").classList.add("hidden");
+  hideErrorBanner();
   showToast("Ajustes guardados");
 });
 

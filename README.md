@@ -1,21 +1,14 @@
-# S-Piko v1.1
+# S-Piko v1.2
 
-Web app minimalista para aprender inglés real y *slang* de Estados Unidos usando tu voz, con **segmentación gramatical por colores**, **piezas intercambiables**, **voz masculina** y **modo sin conexión** con categorías.
+Web app minimalista para aprender inglés real y *slang* de Estados Unidos usando tu voz, con **segmentación gramatical por colores**, **panel interactivo expandible**, **5 oraciones rápidas + reglas gramaticales**, **voz masculina** y **modo sin conexión**.
 
-## Archivos incluidos
-- `icon.png`: Ícono minimalista mate de S-Piko (favicon y acceso directo en iPhone).
-- `index.html`: Estructura principal (Micrófono, Categorías, Guardados y Ajustes).
-- `styles.css`: Diseño mate (desaturado) en modo oscuro y claro.
-- `data.js`: 6 categorías de frases listas para usar sin internet.
-- `app.js`: Reconocimiento de voz, voz masculina (`1x` / `0.75x`), integración con Google Gemini API y guardado local.
+## Novedades en v1.2
+- **API corregida:** Actualizado a `gemini-2.5-flash` con mensaje de error real en pantalla (ya no oculta errores detrás de la frase de ejemplo).
+- **Safe-area en iPhone:** El encabezado ya no se encima con la hora ni la Dynamic Island.
+- **Micrófono minimalista:** Ícono SVG limpio de línea fina con efecto suave de pulso.
+- **Panel de palabra mejorado:** Al tocar cualquier color muestra **para qué se usa**, **opciones intercambiables**, **5 oraciones rápidas** (se escuchan al tocarlas) y **otras reglas gramaticales**.
+- **Animaciones suaves:** Transiciones *fade* y expansión fluida al abrir pestañas y el panel de cada palabra.
 
-## Cómo subirla a GitHub Pages
-1. Descomprime este `.zip`.
-2. Crea un repositorio nuevo en GitHub (por ejemplo `s-piko`).
-3. Sube los archivos dentro de `S-Piko-v1.1/` a la raíz del repositorio.
-4. Ve a **Settings > Pages**, elige la rama `main` y carpeta `/ (root)`, y guarda.
-
-## Cómo activar la IA para frases ilimitadas
-1. Abre la app y toca el ícono de **⚙️ Ajustes**.
-2. Pega tu clave gratuita de **Google Gemini API**.
-3. La clave se guarda únicamente en la memoria local de tu dispositivo (nunca se sube a GitHub).
+## Cómo actualizar en GitHub
+1. Descomprime `S-Piko-v1.2.zip`.
+2. Arrastra los 6 archivos dentro de `S-Piko-v1.2/` a la raíz de tu repositorio en GitHub y confirma (*Commit changes*).

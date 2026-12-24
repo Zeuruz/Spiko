@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>S-Piko v1.1 — Slang & Inglés Real de EE. UU.</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>S-Piko v1.2 — Slang & Inglés Real de EE. UU.</title>
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
   <link rel="stylesheet" href="styles.css" />
@@ -15,23 +15,23 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <h1>S-Piko</h1>
-        <span class="version-pill">v1.1</span>
+        <span class="version-pill">v1.2</span>
       </div>
       <div class="top-actions">
         <button id="themeToggle" class="icon-btn" title="Cambiar modo mate (Oscuro / Claro)" aria-label="Cambiar tema">
-          🌙
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
         <button id="settingsBtn" class="icon-btn" title="Configuración API" aria-label="Configuración">
-          ⚙️
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
     </header>
 
     <!-- Main Navigation Tabs -->
     <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="mic">🎙️ Traducir</button>
-      <button class="tab-btn" data-tab="categories">📚 Categorías</button>
-      <button class="tab-btn" data-tab="saved">⭐ Guardados</button>
+      <button class="tab-btn active" data-tab="mic">Traducir</button>
+      <button class="tab-btn" data-tab="categories">Categorías</button>
+      <button class="tab-btn" data-tab="saved">Guardados</button>
     </nav>
 
     <!-- TAB 1: MICROPHONE & TRANSLATOR -->
@@ -45,7 +45,12 @@
       <section class="mic-stage">
         <button id="micBtn" class="mic-button" aria-label="Hablar en español">
           <span class="mic-ring"></span>
-          <span class="mic-icon">🎙️</span>
+          <svg class="mic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="11" rx="3"/>
+            <path d="M5 10a7 7 0 0 0 14 0"/>
+            <line x1="12" y1="17" x2="12" y2="22"/>
+            <line x1="8" y1="22" x2="16" y2="22"/>
+          </svg>
         </button>
         <p id="micStatus" class="mic-status">Toca el micrófono y di algo en español</p>
         <div id="liveTranscript" class="live-transcript hidden"></div>
@@ -62,6 +67,12 @@
         <button type="submit" class="send-btn">Ir</button>
       </form>
 
+      <!-- Error Banner -->
+      <div id="errorBanner" class="error-banner hidden">
+        <strong id="errorTitle">Error de conexión con la API</strong>
+        <p id="errorDetail"></p>
+      </div>
+
       <!-- Result Card -->
       <section id="resultCard" class="result-card hidden">
         <div class="result-header">
@@ -73,7 +84,7 @@
 
         <div class="english-main-wrap">
           <div id="segmentedSentence" class="segmented-sentence"></div>
-          <p class="tap-hint">Toca cualquier palabra de color para ver qué es y cómo intercambiarla.</p>
+          <p class="tap-hint">Toca cualquier palabra de color para ver para qué se usa, 5 oraciones rápidas y reglas gramaticales.</p>
         </div>
 
         <!-- Legend -->
@@ -87,36 +98,54 @@
 
         <!-- Audio Controls -->
         <div class="audio-controls">
-          <button id="playNormalBtn" class="audio-btn primary">🔊 Voz masculina (1x)</button>
-          <button id="playSlowBtn" class="audio-btn">🐢 Lento (0.75x)</button>
+          <button id="playNormalBtn" class="audio-btn primary">Escuchar (1x)</button>
+          <button id="playSlowBtn" class="audio-btn">Lento (0.75x)</button>
         </div>
 
         <!-- Pronunciation & Note -->
         <div class="meta-notes">
           <div class="note-box">
-            <strong>Cómo suena al decirlo:</strong>
+            <strong>Cómo suena al decirlo</strong>
             <span id="pronunciationGuide"></span>
           </div>
           <div class="note-box">
-            <strong>Por qué se dice así:</strong>
+            <strong>Por qué se dice así</strong>
             <span id="slangExplanation"></span>
           </div>
         </div>
       </section>
 
-      <!-- Word Inspector Drawer (Plus feature) -->
-      <div id="wordInspector" class="word-inspector hidden">
-        <div class="inspector-header">
-          <div>
-            <span id="inspectorType" class="inspector-badge">Tipo</span>
-            <h3 id="inspectorWord">word</h3>
+      <!-- Word Inspector Drawer (Animated expand + fade) -->
+      <div id="wordInspectorWrap" class="expand-wrap">
+        <div id="wordInspector" class="word-inspector">
+          <div class="inspector-header">
+            <div>
+              <span id="inspectorType" class="inspector-badge">Tipo</span>
+              <h3 id="inspectorWord">word</h3>
+            </div>
+            <button id="closeInspector" class="icon-btn-sm" aria-label="Cerrar">✕</button>
           </div>
-          <button id="closeInspector" class="icon-btn-sm" aria-label="Cerrar">✕</button>
-        </div>
-        <p id="inspectorMeaning" class="inspector-meaning"></p>
-        <div class="swap-section">
-          <span class="swap-title">Intercámbialo por:</span>
-          <div id="inspectorSwaps" class="swap-chips"></div>
+
+          <p id="inspectorMeaning" class="inspector-meaning"></p>
+          <div id="inspectorUsageBox" class="inspector-block hidden">
+            <span class="block-title">Para qué se usa</span>
+            <p id="inspectorUsage" class="block-text"></p>
+          </div>
+
+          <div class="inspector-block">
+            <span class="block-title">Intercámbialo por</span>
+            <div id="inspectorSwaps" class="swap-chips"></div>
+          </div>
+
+          <div id="inspectorExamplesBox" class="inspector-block hidden">
+            <span class="block-title">5 oraciones rápidas</span>
+            <div id="inspectorExamples" class="examples-list"></div>
+          </div>
+
+          <div id="inspectorGrammarBox" class="inspector-block hidden">
+            <span class="block-title">Otras reglas gramaticales con esto</span>
+            <div id="inspectorGrammar" class="grammar-list"></div>
+          </div>
         </div>
       </div>
 
@@ -136,8 +165,8 @@
     <!-- TAB 3: SAVED & HISTORY -->
     <section id="tab-saved" class="tab-panel">
       <div class="saved-subtabs">
-        <button class="subtab-btn active" data-subtab="favorites">⭐ Favoritos</button>
-        <button class="subtab-btn" data-subtab="history">🕘 Historial</button>
+        <button class="subtab-btn active" data-subtab="favorites">Favoritos</button>
+        <button class="subtab-btn" data-subtab="history">Historial</button>
       </div>
       <div id="savedList" class="phrase-list"></div>
       <button id="clearHistoryBtn" class="clear-btn hidden">Limpiar historial</button>
@@ -152,7 +181,7 @@
         <button id="closeSettings" class="icon-btn-sm" aria-label="Cerrar">✕</button>
       </div>
       <p class="modal-desc">
-        Para traducir frases nuevas con IA real de EE. UU., pega tu clave gratuita de <strong>Google Gemini API</strong>. Se guarda solo en este dispositivo (nunca se sube a GitHub).
+        Pega tu clave gratuita de <strong>Google Gemini API</strong> para traducir frases nuevas con IA real de EE. UU. Se guarda solo en este dispositivo (nunca se sube a GitHub).
       </p>
       <label class="field-label" for="apiKeyInput">Gemini API Key</label>
       <input id="apiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
@@ -164,7 +193,7 @@
         <button id="saveSettingsBtn" class="audio-btn primary">Guardar ajustes</button>
       </div>
       <p class="modal-note">
-        Sin API Key igual puedes usar la app: trae un diccionario local y demostración por colores de frases comunes.
+        Sin API Key igual puedes probar frases de ejemplo y usar las categorías offline.
       </p>
     </div>
   </div>
