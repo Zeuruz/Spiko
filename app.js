@@ -1,4 +1,4 @@
-// S-Piko v1.2 Logic
+// S-Piko v1.3 Logic
 const STORAGE_KEYS = {
   apiKey: "spiko_gemini_api_key",
   voiceName: "spiko_voice_name",
@@ -205,7 +205,7 @@ $("#manualForm").addEventListener("submit", (e) => {
   handleTranslate(val);
 });
 
-// Translate via Gemini API (gemini-2.5-flash)
+// Translate via Gemini API (gemini-3.5-flash-lite)
 async function handleTranslate(spanishText) {
   hideErrorBanner();
   closeInspector();
@@ -260,7 +260,7 @@ Responde ÚNICAMENTE con un JSON válido (sin markdown, sin backticks) con esta 
 }`;
 
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
