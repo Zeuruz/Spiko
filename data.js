@@ -1,4 +1,4 @@
-// Banco offline de categorías y frases reales de EE. UU. para S-Piko v1.2
+// Banco offline de categorías y frases reales de EE. UU. para S-Piko v1.4
 const OFFLINE_CATEGORIES = [
   {
     id: "daily",

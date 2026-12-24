@@ -1,4 +1,4 @@
-// S-Piko v1.3 Logic
+// S-Piko v1.4 Logic
 const STORAGE_KEYS = {
   apiKey: "spiko_gemini_api_key",
   voiceName: "spiko_voice_name",
@@ -13,6 +13,13 @@ let currentCategory = OFFLINE_CATEGORIES[0].id;
 let currentSavedSubtab = "favorites";
 let recognition = null;
 let isListening = false;
+let lastTranscript = "";
+
+// Activity state
+let activeToken = null;
+let activityItems = [];
+let activityIndex = 0;
+let activityScore = 0;
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -128,6 +135,7 @@ if ("speechSynthesis" in window) {
 }
 
 function speakText(text, rate = 1) {
+  if (!text) return;
   if (!("speechSynthesis" in window)) {
     showToast("Tu navegador no soporta audio de voz.");
     return;
@@ -142,7 +150,7 @@ function speakText(text, rate = 1) {
   window.speechSynthesis.speak(utter);
 }
 
-// Speech Recognition (Mic)
+// Speech Recognition (Mic) -> Direct to editable textarea
 const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 function toggleMic() {
@@ -161,30 +169,32 @@ function toggleMic() {
 
   recognition.onstart = () => {
     isListening = true;
+    lastTranscript = "";
     $("#micBtn").classList.add("listening");
-    $("#micStatus").textContent = "Escuchando en español...";
-    $("#liveTranscript").classList.remove("hidden");
-    $("#liveTranscript").textContent = "...";
+    $("#micStatus").textContent = "Escuchando en español... (toca de nuevo para terminar)";
+    $("#manualInput").value = "";
   };
 
   recognition.onresult = (event) => {
     let transcript = "";
-    for (let i = event.resultIndex; i < event.results.length; i++) {
+    for (let i = 0; i < event.results.length; i++) {
       transcript += event.results[i][0].transcript;
     }
-    $("#liveTranscript").textContent = transcript;
-    if (event.results[0].isFinal) {
-      handleTranslate(transcript.trim());
-    }
+    lastTranscript = transcript.trim();
+    $("#manualInput").value = lastTranscript;
   };
 
   recognition.onerror = () => {
-    showToast("No se pudo escuchar. Intenta de nuevo.");
+    showToast("No se pudo escuchar. Intenta de nuevo o escribe arriba.");
     resetMicUI();
   };
 
   recognition.onend = () => {
     resetMicUI();
+    const textToTranslate = ($("#manualInput").value || lastTranscript).trim();
+    if (textToTranslate) {
+      handleTranslate(textToTranslate);
+    }
   };
 
   recognition.start();
@@ -198,10 +208,18 @@ function resetMicUI() {
 
 $("#micBtn").addEventListener("click", toggleMic);
 
+$("#clearInputBtn").addEventListener("click", () => {
+  $("#manualInput").value = "";
+  $("#manualInput").focus();
+});
+
 $("#manualForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const val = $("#manualInput").value.trim();
-  if (!val) return;
+  if (!val) {
+    showToast("Escribe o dicta una frase primero.");
+    return;
+  }
   handleTranslate(val);
 });
 
@@ -226,13 +244,15 @@ async function handleTranslate(spanishText) {
     work: "Trabajo / Casual (EE. UU.)"
   };
 
+  const safeSpanish = spanishText.replace(/"/g, "'");
+
   const prompt = `Eres un tutor de inglés hablado de Estados Unidos.
 Traduce la siguiente frase en español al estilo: "${modeLabels[currentMode]}".
-Frase: "${spanishText}"
+Frase: "${safeSpanish}"
 
 Responde ÚNICAMENTE con un JSON válido (sin markdown, sin backticks) con esta estructura exacta:
 {
-  "spanish": "${spanishText}",
+  "spanish": "${safeSpanish}",
   "mode": "${modeLabels[currentMode]}",
   "pronunciation": "Guía fonética aproximada en español de cómo suena real al decirlo rápido en EE. UU.",
   "explanation": "Explicación muy breve de por qué se dice así o qué significa el modismo.",
@@ -321,11 +341,13 @@ function renderResult(result) {
 }
 
 function openWordInspector(tok) {
+  activeToken = tok;
+  resetActivityUI();
+
   $("#inspectorType").textContent = tok.label || "Gramática";
   $("#inspectorWord").textContent = tok.text;
   $("#inspectorMeaning").textContent = `Significa: "${tok.meaning || ""}"`;
 
-  // Usage
   if (tok.usage) {
     $("#inspectorUsage").textContent = tok.usage;
     $("#inspectorUsageBox").classList.remove("hidden");
@@ -333,7 +355,6 @@ function openWordInspector(tok) {
     $("#inspectorUsageBox").classList.add("hidden");
   }
 
-  // Swaps
   const swaps = $("#inspectorSwaps");
   swaps.innerHTML = "";
   (tok.swaps || []).forEach((s) => {
@@ -346,7 +367,6 @@ function openWordInspector(tok) {
     swaps.appendChild(chip);
   });
 
-  // 5 Quick Examples
   const exContainer = $("#inspectorExamples");
   exContainer.innerHTML = "";
   if (Array.isArray(tok.examples) && tok.examples.length) {
@@ -358,11 +378,12 @@ function openWordInspector(tok) {
       exContainer.appendChild(div);
     });
     $("#inspectorExamplesBox").classList.remove("hidden");
+    $("#activityStartBox").classList.remove("hidden");
   } else {
     $("#inspectorExamplesBox").classList.add("hidden");
+    $("#activityStartBox").classList.add("hidden");
   }
 
-  // Grammar rules
   const gContainer = $("#inspectorGrammar");
   gContainer.innerHTML = "";
   if (Array.isArray(tok.grammarRules) && tok.grammarRules.length) {
@@ -384,10 +405,136 @@ function openWordInspector(tok) {
 function closeInspector() {
   $("#wordInspectorWrap").classList.remove("open");
   $$(".token-chip").forEach((c) => c.classList.remove("selected"));
+  resetActivityUI();
 }
 
 $("#closeInspector").addEventListener("click", closeInspector);
 
+// --- Mini Activity (5 quick reinforcement questions) ---
+function normalizeAnswer(str) {
+  return (str || "")
+    .toLowerCase()
+    .replace(/[.,!?;:"'’`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resetActivityUI() {
+  $("#activityContainer").classList.add("hidden");
+  $("#activitySummary").classList.add("hidden");
+  $("#activityFeedback").classList.add("hidden");
+  $("#activityHintText").classList.add("hidden");
+  $("#activityNextBtn").classList.add("hidden");
+  $("#activityListenSentenceBtn").classList.add("hidden");
+  if (activeToken && Array.isArray(activeToken.examples) && activeToken.examples.length) {
+    $("#activityStartBox").classList.remove("hidden");
+  }
+}
+
+function startActivity() {
+  if (!activeToken || !Array.isArray(activeToken.examples) || !activeToken.examples.length) {
+    showToast("No hay frases de práctica para esta palabra.");
+    return;
+  }
+  activityItems = activeToken.examples.slice(0, 5);
+  activityIndex = 0;
+  activityScore = 0;
+  $("#activityStartBox").classList.add("hidden");
+  $("#activitySummary").classList.add("hidden");
+  $("#activityContainer").classList.remove("hidden");
+  renderActivityQuestion();
+  $("#activityContainer").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function renderActivityQuestion() {
+  const item = activityItems[activityIndex];
+  $("#activityProgress").textContent = `Pregunta ${activityIndex + 1} de ${activityItems.length}`;
+  $("#activityQuestionEs").textContent = item.es;
+  $("#activityInput").value = "";
+  $("#activityHintText").classList.add("hidden");
+  $("#activityFeedback").classList.add("hidden");
+  $("#activityNextBtn").classList.add("hidden");
+  $("#activityListenSentenceBtn").classList.add("hidden");
+  $("#activityCheckBtn").classList.remove("hidden");
+  $("#activityHintBtn").classList.remove("hidden");
+  $("#activityInput").focus();
+}
+
+function checkActivityAnswer() {
+  const item = activityItems[activityIndex];
+  const userAns = normalizeAnswer($("#activityInput").value);
+  const correctAns = normalizeAnswer(item.en);
+
+  if (!userAns) {
+    showToast("Escribe cómo se dice antes de comprobar.");
+    return;
+  }
+
+  const fb = $("#activityFeedback");
+  fb.classList.remove("hidden", "correct", "wrong");
+
+  if (userAns === correctAns) {
+    activityScore++;
+    fb.classList.add("correct");
+    fb.innerHTML = `<strong>¡Exacto!</strong> Así se escribe: <span>${item.en}</span>`;
+  } else {
+    fb.classList.add("wrong");
+    fb.innerHTML = `<strong>Casi.</strong> Forma real: <span>${item.en}</span>`;
+  }
+
+  speakText(item.en, 0.95);
+  $("#activityCheckBtn").classList.add("hidden");
+  $("#activityHintBtn").classList.add("hidden");
+  $("#activityListenSentenceBtn").classList.remove("hidden");
+  $("#activityNextBtn").textContent = activityIndex + 1 < activityItems.length ? "Siguiente" : "Ver resultado";
+  $("#activityNextBtn").classList.remove("hidden");
+}
+
+function nextActivityStep() {
+  if (activityIndex + 1 < activityItems.length) {
+    activityIndex++;
+    renderActivityQuestion();
+  } else {
+    $("#activityContainer").classList.add("hidden");
+    $("#activitySummary").classList.remove("hidden");
+    $("#summaryScore").textContent = `Acertaste ${activityScore} de ${activityItems.length} usando "${activeToken?.text || ""}".`;
+    if (activeToken?.text) speakText(activeToken.text, 0.92);
+  }
+}
+
+$("#startActivityBtn").addEventListener("click", startActivity);
+$("#activityCheckBtn").addEventListener("click", checkActivityAnswer);
+$("#activityNextBtn").addEventListener("click", nextActivityStep);
+$("#activityHintBtn").addEventListener("click", () => {
+  const item = activityItems[activityIndex];
+  const words = item.en.split(" ");
+  const hint = words.slice(0, Math.min(2, words.length)).join(" ") + " ...";
+  $("#activityHintText").textContent = `Pista: empieza con "${hint}"`;
+  $("#activityHintText").classList.remove("hidden");
+});
+$("#activityListenWordBtn").addEventListener("click", () => {
+  if (activeToken?.text) speakText(activeToken.text, 0.9);
+});
+$("#activityListenSentenceBtn").addEventListener("click", () => {
+  const item = activityItems[activityIndex];
+  if (item?.en) speakText(item.en, 0.95);
+});
+$("#summaryListenBtn").addEventListener("click", () => {
+  if (activeToken?.text) speakText(activeToken.text, 0.9);
+});
+$("#summaryRetryBtn").addEventListener("click", startActivity);
+$("#activityInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (!$("#activityCheckBtn").classList.contains("hidden")) {
+      checkActivityAnswer();
+    } else if (!$("#activityNextBtn").classList.contains("hidden")) {
+      nextActivityStep();
+    }
+  }
+});
+
+// Audio main buttons
 function getCurrentEnglishSentence() {
   if (!currentResult?.tokens) return "";
   return currentResult.tokens.map((t) => t.text).join(" ");

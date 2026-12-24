@@ -846,3 +846,166 @@ body {
 .hidden {
   display: none !important;
 }
+
+
+/* v1.4 Editable multiline input */
+.manual-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  margin-bottom: 18px;
+}
+
+.manual-input-row textarea {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 11px 13px;
+  border-radius: 13px;
+  font-size: 0.92rem;
+  font-family: inherit;
+  line-height: 1.4;
+  resize: vertical;
+  min-height: 54px;
+  outline: none;
+  transition: border-color var(--transition);
+}
+
+.manual-input-row textarea:focus {
+  border-color: var(--accent);
+}
+
+.input-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mini-clear-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.input-actions .send-btn {
+  flex: 1;
+  padding: 8px 16px;
+}
+
+/* v1.4 Mini Reinforcement Activity */
+.activity-launch-btn {
+  width: 100%;
+  background: var(--accent);
+  color: #111613;
+  border: none;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 12px 14px;
+  border-radius: 13px;
+  cursor: pointer;
+  transition: transform 0.14s ease, opacity 0.15s ease;
+}
+
+.activity-launch-btn:active {
+  transform: scale(0.97);
+}
+
+.activity-box,
+.activity-summary {
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  animation: softFadeIn 0.24s ease forwards;
+}
+
+.activity-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.activity-prompt-label {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.activity-question-es {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.activity-hint {
+  font-size: 0.82rem;
+  color: var(--prep);
+  margin-bottom: 8px;
+}
+
+.activity-box input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 11px 13px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  margin-bottom: 10px;
+  outline: none;
+}
+
+.activity-box input:focus {
+  border-color: var(--accent);
+}
+
+.activity-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.activity-feedback {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+}
+
+.activity-feedback.correct {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: var(--text);
+}
+
+.activity-feedback.wrong {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  color: var(--text);
+}
+
+.activity-next-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.activity-summary h4 {
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.activity-summary p {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}

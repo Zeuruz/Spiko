@@ -1,14 +1,15 @@
-# S-Piko v1.3
+# S-Piko v1.4
 
-Web app minimalista para aprender inglés real y *slang* de Estados Unidos usando tu voz, con **segmentación gramatical por colores**, **panel interactivo expandible**, **5 oraciones rápidas + reglas gramaticales**, **voz masculina** y **modo sin conexión**.
+Web app minimalista para aprender inglés real y *slang* de Estados Unidos usando tu voz, con **segmentación gramatical por colores**, **dictado directo a caja editable**, **actividad interactiva de refuerzo**, **voz masculina** y **modo sin conexión**.
 
-## Novedades en v1.3
-- **API corregida:** Actualizado a `gemini-3.5-flash-lite` con mensaje de error real en pantalla (ya no oculta errores detrás de la frase de ejemplo).
-- **Safe-area en iPhone:** El encabezado ya no se encima con la hora ni la Dynamic Island.
-- **Micrófono minimalista:** Ícono SVG limpio de línea fina con efecto suave de pulso.
-- **Panel de palabra mejorado:** Al tocar cualquier color muestra **para qué se usa**, **opciones intercambiables**, **5 oraciones rápidas** (se escuchan al tocarlas) y **otras reglas gramaticales**.
-- **Animaciones suaves:** Transiciones *fade* y expansión fluida al abrir pestañas y el panel de cada palabra.
+## Novedades en v1.4
+- **Dictado corregido (adiós texto congelado):** Todo lo que dictas cae directo en una caja de texto multilínea editable (`<textarea>`), con botón `✕` para limpiar rápido. Cuando terminas de hablar (o al tocar **Ir**), traduce exactamente lo que está en esa caja.
+- **Actividad rápida de refuerzo ("Iniciar actividad"):** Al final del panel de cada palabra de color puedes iniciar un mini test interactivo con las 5 frases de esa misma palabra:
+  - Completa / escribe cómo se dice la frase en inglés.
+  - Botón para escuchar la palabra o la frase en cualquier momento.
+  - Calificación instantánea, pista opcional y progreso (1/5 a 5/5).
+- **Caché evitado:** `index.html` carga `styles.css?v=1.4`, `data.js?v=1.4` y `app.js?v=1.4` para que Safari en iPhone siempre muestre la versión nueva al instante.
 
 ## Cómo actualizar en GitHub
-1. Descomprime `S-Piko-v1.3.zip`.
-2. Arrastra los 6 archivos dentro de `S-Piko-v1.3/` a la raíz de tu repositorio en GitHub y confirma (*Commit changes*).
+1. Descomprime `S-Piko-v1.4.zip`.
+2. Arrastra los 5 archivos dentro de `S-Piko-v1.4/` a la raíz de tu repositorio en GitHub y confirma (*Commit changes*).

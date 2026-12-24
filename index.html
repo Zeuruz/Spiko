@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>S-Piko v1.3 — Slang & Inglés Real de EE. UU.</title>
+  <title>S-Piko v1.4 — Slang & Inglés Real de EE. UU.</title>
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=1.4" />
 </head>
 <body>
   <div class="app-shell">
@@ -15,7 +15,7 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <h1>S-Piko</h1>
-        <span class="version-pill">v1.3</span>
+        <span class="version-pill">v1.4</span>
       </div>
       <div class="top-actions">
         <button id="themeToggle" class="icon-btn" title="Cambiar modo mate (Oscuro / Claro)" aria-label="Cambiar tema">
@@ -53,18 +53,19 @@
           </svg>
         </button>
         <p id="micStatus" class="mic-status">Toca el micrófono y di algo en español</p>
-        <div id="liveTranscript" class="live-transcript hidden"></div>
       </section>
 
-      <!-- Manual input fallback -->
+      <!-- Editable Multiline Input (connected directly to mic) -->
       <form id="manualForm" class="manual-input-row">
-        <input
+        <textarea
           id="manualInput"
-          type="text"
-          placeholder="O escribe aquí (ej. Quiero ir a la tienda)..."
-          autocomplete="off"
-        />
-        <button type="submit" class="send-btn">Ir</button>
+          rows="2"
+          placeholder="Lo que dictes aparece aquí. También puedes escribir o corregir..."
+        ></textarea>
+        <div class="input-actions">
+          <button type="button" id="clearInputBtn" class="mini-clear-btn" title="Limpiar texto" aria-label="Limpiar">✕</button>
+          <button type="submit" class="send-btn">Ir</button>
+        </div>
       </form>
 
       <!-- Error Banner -->
@@ -84,7 +85,7 @@
 
         <div class="english-main-wrap">
           <div id="segmentedSentence" class="segmented-sentence"></div>
-          <p class="tap-hint">Toca cualquier palabra de color para ver para qué se usa, 5 oraciones rápidas y reglas gramaticales.</p>
+          <p class="tap-hint">Toca cualquier palabra de color para ver para qué se usa, 5 oraciones rápidas, reglas e iniciar actividad.</p>
         </div>
 
         <!-- Legend -->
@@ -146,6 +147,53 @@
             <span class="block-title">Otras reglas gramaticales con esto</span>
             <div id="inspectorGrammar" class="grammar-list"></div>
           </div>
+
+          <!-- Activity Starter Button at the very bottom -->
+          <div id="activityStartBox" class="inspector-block hidden">
+            <button id="startActivityBtn" class="activity-launch-btn">Iniciar actividad</button>
+          </div>
+
+          <!-- Interactive 5-Question Activity -->
+          <div id="activityContainer" class="activity-box hidden">
+            <div class="activity-top">
+              <span id="activityProgress" class="tag-pill">Pregunta 1 de 5</span>
+              <button id="activityListenWordBtn" class="mini-btn" type="button">Escuchar palabra</button>
+            </div>
+            <p class="activity-prompt-label">Escribe cómo se dice en inglés:</p>
+            <p id="activityQuestionEs" class="activity-question-es"></p>
+            <p id="activityHintText" class="activity-hint hidden"></p>
+
+            <input
+              id="activityInput"
+              type="text"
+              placeholder="Escribe la frase en inglés..."
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+
+            <div class="activity-actions">
+              <button id="activityHintBtn" class="audio-btn" type="button">Pista</button>
+              <button id="activityCheckBtn" class="audio-btn primary" type="button">Comprobar</button>
+            </div>
+
+            <div id="activityFeedback" class="activity-feedback hidden"></div>
+
+            <div class="activity-next-row">
+              <button id="activityListenSentenceBtn" class="mini-btn hidden" type="button">Escuchar frase</button>
+              <button id="activityNextBtn" class="audio-btn primary hidden" type="button">Siguiente</button>
+            </div>
+          </div>
+
+          <!-- Activity Summary -->
+          <div id="activitySummary" class="activity-summary hidden">
+            <h4 id="summaryTitle">¡Actividad completada!</h4>
+            <p id="summaryScore"></p>
+            <div class="activity-actions">
+              <button id="summaryListenBtn" class="audio-btn" type="button">Escuchar palabra</button>
+              <button id="summaryRetryBtn" class="audio-btn primary" type="button">Repetir</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -198,7 +246,7 @@
     </div>
   </div>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=1.4"></script>
+  <script src="app.js?v=1.4"></script>
 </body>
 </html>
