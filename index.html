@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>S-Piko v1 — Slang & Inglés Real de EE. UU.</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>S-Piko</h1>
+        <span class="version-pill">v1</span>
+      </div>
+      <div class="top-actions">
+        <button id="themeToggle" class="icon-btn" title="Cambiar modo mate (Oscuro / Claro)" aria-label="Cambiar tema">
+          🌙
+        </button>
+        <button id="settingsBtn" class="icon-btn" title="Configuración API" aria-label="Configuración">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="mic">🎙️ Traducir</button>
+      <button class="tab-btn" data-tab="categories">📚 Categorías</button>
+      <button class="tab-btn" data-tab="saved">⭐ Guardados</button>
+    </nav>
+
+    <!-- TAB 1: MICROPHONE & TRANSLATOR -->
+    <main id="tab-mic" class="tab-panel active">
+      <div class="mode-selector">
+        <button class="mode-pill active" data-mode="neutral">Neutral / Diario</button>
+        <button class="mode-pill" data-mode="slang">Slang / Calle</button>
+        <button class="mode-pill" data-mode="work">Trabajo / Casual</button>
+      </div>
+
+      <section class="mic-stage">
+        <button id="micBtn" class="mic-button" aria-label="Hablar en español">
+          <span class="mic-ring"></span>
+          <span class="mic-icon">🎙️</span>
+        </button>
+        <p id="micStatus" class="mic-status">Toca el micrófono y di algo en español</p>
+        <div id="liveTranscript" class="live-transcript hidden"></div>
+      </section>
+
+      <!-- Manual input fallback -->
+      <form id="manualForm" class="manual-input-row">
+        <input
+          id="manualInput"
+          type="text"
+          placeholder="O escribe aquí (ej. Quiero ir a la tienda)..."
+          autocomplete="off"
+        />
+        <button type="submit" class="send-btn">Ir</button>
+      </form>
+
+      <!-- Result Card -->
+      <section id="resultCard" class="result-card hidden">
+        <div class="result-header">
+          <span id="resultModeTag" class="tag-pill">Slang / Calle</span>
+          <button id="favResultBtn" class="icon-btn-sm" title="Guardar en favoritos">☆</button>
+        </div>
+
+        <p id="spanishOriginal" class="spanish-orig"></p>
+
+        <div class="english-main-wrap">
+          <div id="segmentedSentence" class="segmented-sentence"></div>
+          <p class="tap-hint">Toca cualquier palabra de color para ver qué es y cómo intercambiarla.</p>
+        </div>
+
+        <!-- Legend -->
+        <div class="color-legend">
+          <span class="legend-item"><i class="dot pron"></i>Pronombre</span>
+          <span class="legend-item"><i class="dot verb"></i>Verbo / Slang</span>
+          <span class="legend-item"><i class="dot prep"></i>Conector</span>
+          <span class="legend-item"><i class="dot noun"></i>Lugar / Cosa</span>
+          <span class="legend-item"><i class="dot adj"></i>Adjetivo / Extra</span>
+        </div>
+
+        <!-- Audio Controls -->
+        <div class="audio-controls">
+          <button id="playNormalBtn" class="audio-btn primary">🔊 Voz masculina (1x)</button>
+          <button id="playSlowBtn" class="audio-btn">🐢 Lento (0.75x)</button>
+        </div>
+
+        <!-- Pronunciation & Note -->
+        <div class="meta-notes">
+          <div class="note-box">
+            <strong>Cómo suena al decirlo:</strong>
+            <span id="pronunciationGuide"></span>
+          </div>
+          <div class="note-box">
+            <strong>Por qué se dice así:</strong>
+            <span id="slangExplanation"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Word Inspector Drawer (Plus feature) -->
+      <div id="wordInspector" class="word-inspector hidden">
+        <div class="inspector-header">
+          <div>
+            <span id="inspectorType" class="inspector-badge">Tipo</span>
+            <h3 id="inspectorWord">word</h3>
+          </div>
+          <button id="closeInspector" class="icon-btn-sm" aria-label="Cerrar">✕</button>
+        </div>
+        <p id="inspectorMeaning" class="inspector-meaning"></p>
+        <div class="swap-section">
+          <span class="swap-title">Intercámbialo por:</span>
+          <div id="inspectorSwaps" class="swap-chips"></div>
+        </div>
+      </div>
+
+      <div id="toast" class="toast hidden"></div>
+    </main>
+
+    <!-- TAB 2: OFFLINE CATEGORIES -->
+    <section id="tab-categories" class="tab-panel">
+      <div class="section-intro">
+        <h2>Frases listas (Modo sin conexión)</h2>
+        <p>Funciona sin Wi-Fi ni datos. Toca cualquier frase para escucharla con voz masculina.</p>
+      </div>
+      <div id="categoryChips" class="category-chips"></div>
+      <div id="categoryList" class="phrase-list"></div>
+    </section>
+
+    <!-- TAB 3: SAVED & HISTORY -->
+    <section id="tab-saved" class="tab-panel">
+      <div class="saved-subtabs">
+        <button class="subtab-btn active" data-subtab="favorites">⭐ Favoritos</button>
+        <button class="subtab-btn" data-subtab="history">🕘 Historial</button>
+      </div>
+      <div id="savedList" class="phrase-list"></div>
+      <button id="clearHistoryBtn" class="clear-btn hidden">Limpiar historial</button>
+    </section>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Ajustes de S-Piko</h2>
+        <button id="closeSettings" class="icon-btn-sm" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="modal-desc">
+        Para traducir frases nuevas con IA real de EE. UU., pega tu clave gratuita de <strong>Google Gemini API</strong>. Se guarda solo en este dispositivo (nunca se sube a GitHub).
+      </p>
+      <label class="field-label" for="apiKeyInput">Gemini API Key</label>
+      <input id="apiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
+
+      <label class="field-label" for="voiceSelect">Voz masculina preferida</label>
+      <select id="voiceSelect"></select>
+
+      <div class="modal-actions">
+        <button id="saveSettingsBtn" class="audio-btn primary">Guardar ajustes</button>
+      </div>
+      <p class="modal-note">
+        Sin API Key igual puedes usar la app: trae un diccionario local y demostración por colores de frases comunes.
+      </p>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
